@@ -1,6 +1,6 @@
 // Service worker de Chat con IA.
 // Cada vez que haya una versión nueva de la app, cambia VERSION (y el mismo número en index.html y version.json).
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const CACHE = "chatia-" + VERSION;
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 

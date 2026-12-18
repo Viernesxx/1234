@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b1e26">
 <link rel="icon" href="icon-192.png">
@@ -120,11 +120,50 @@
   #appInfo { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
   #appInfo button { padding: 4px 10px; font-size: 12px; }
 
+  html { -webkit-text-size-adjust: 100%; }
+  button, .sess { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  #backdrop { display: none; }
+
+  /* Teléfono */
   @media (max-width: 700px) {
-    #sidebar { position: fixed; left: -270px; top: 0; bottom: 0; z-index: 10; transition: left .2s; box-shadow: 2px 0 8px rgba(0,0,0,.3); }
-    body.side-open #sidebar { left: 0; }
+    body { font-size: 16px; }
+    #sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw, 320px); z-index: 20; transform: translateX(-105%); transition: transform .2s; box-shadow: 2px 0 12px rgba(0,0,0,.35); padding-top: env(safe-area-inset-top); }
+    body.side-open #sidebar { transform: none; }
+    #backdrop { position: fixed; inset: 0; z-index: 15; background: rgba(0,0,0,.5); }
+    body.side-open #backdrop { display: block; }
     #menuBtn { display: inline-block; }
+    .lbl { display: none; }
+    header { padding: 6px 8px; padding-top: calc(6px + env(safe-area-inset-top)); gap: 6px; }
+    header button { padding: 8px 12px; min-height: 40px; min-width: 42px; font-size: 16px; }
+    #chatTitle { font-size: 15px; }
+    #settings { padding: 10px 12px; max-height: 60dvh; overflow-y: auto; }
+    #settings label { width: 100%; font-size: 13px; }
+    #settings input:not([type="checkbox"]), #settings select { width: 100%; padding: 10px; font-size: 16px; }
     #apiKey { width: 100%; }
+    #chat { padding: 10px 0; }
+    .row { padding: 0 10px; margin-bottom: 12px; }
+    .msg { padding: 10px 12px; font-size: 16px; line-height: 1.55; }
+    .msg.user { max-width: 88%; }
+    .row.bot .msg { max-width: 100%; }
+    .md pre { font-size: 12.5px; padding: 10px; }
+    .editarea { width: 78vw; font-size: 16px; }
+    #inputbar { padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); }
+    .inwrap { border-radius: 18px; }
+    #input { font-size: 16px; }
+    #send { padding: 10px 18px; min-height: 42px; font-size: 15px; }
+    #webToggle { padding: 8px 14px; min-height: 40px; }
+    .notice { margin-left: 10px; margin-right: 10px; }
+    .empty { margin-top: 12vh; padding: 0 16px; }
+  }
+  /* Pantallas táctiles (cualquier ancho): botones más grandes y siempre visibles */
+  @media (pointer: coarse) {
+    .actions { opacity: 1; gap: 4px; margin-top: 4px; }
+    .actions button { padding: 8px 12px; font-size: 18px; min-width: 44px; min-height: 40px; }
+    .sess { padding: 12px; font-size: 15px; }
+    .sess .x { opacity: .7; font-size: 22px; padding: 4px 10px; }
+    #sidebar .bottom button { padding: 12px 8px; font-size: 14px; }
+    .codehead button { padding: 8px 12px; min-height: 40px; font-size: 13px; }
+    #updateBar button { padding: 8px 14px; min-height: 40px; }
   }
 </style>
 </head>
@@ -139,6 +178,7 @@
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </div>
 </aside>
+<div id="backdrop"></div>
 
 <div id="main">
   <div id="updateBar" role="status">
@@ -147,10 +187,10 @@
     <button type="button" id="updLater">Después</button>
   </div>
   <header>
-    <button id="menuBtn" title="Chats">☰</button>
+    <button id="menuBtn" title="Chats" aria-label="Chats">☰</button>
     <div id="chatTitle">Nuevo chat</div>
-    <button id="settingsBtn" title="Ajustes del modelo y la API key">⚙ Ajustes</button>
-    <button id="themeBtn">🌙 Modo noche</button>
+    <button id="settingsBtn" title="Ajustes del modelo y la API key" aria-label="Ajustes">⚙<span class="lbl"> Ajustes</span></button>
+    <button id="themeBtn" aria-label="Cambiar entre modo claro y noche">🌙<span class="lbl"> Modo noche</span></button>
   </header>
 
   <div id="settings">
@@ -291,7 +331,7 @@ function renderSources(list) {
 // ======================= Tema =======================
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
-  $("themeBtn").textContent = t === "dark" ? "☀️ Modo claro" : "🌙 Modo noche";
+  $("themeBtn").innerHTML = (t === "dark" ? "☀️" : "🌙") + '<span class="lbl"> ' + (t === "dark" ? "Modo claro" : "Modo noche") + "</span>";
   try { localStorage.setItem("chatia_theme", t); } catch (e) {}
 }
 function initTheme() {
@@ -352,6 +392,7 @@ $("webToggle").addEventListener("click", () => {
   try { localStorage.setItem("chatia_web", on ? "1" : "0"); } catch (e) {}
 });
 $("menuBtn").addEventListener("click", () => document.body.classList.toggle("side-open"));
+$("backdrop").addEventListener("click", () => document.body.classList.remove("side-open"));
 
 // ======================= Sesiones =======================
 let sessions = [], currentId = null, busy = false, abortCtrl = null, errorNote = null;
@@ -1006,13 +1047,16 @@ $("form").addEventListener("submit", e => {
   errorNote = null;
   saveState(); renderChat(); generate();
 });
+// En pantallas táctiles Enter hace salto de línea y se envía con el botón; en computadora Enter envía
+const touchScreen = matchMedia("(pointer: coarse)").matches;
+if (touchScreen) input.placeholder = "Escribe tu mensaje…";
 input.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); }
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !touchScreen) { e.preventDefault(); $("form").requestSubmit(); }
 });
 
 // ======================= App instalable (PWA) y actualizaciones =======================
 // En cada versión nueva: cambia APP_VERSION aquí, VERSION en sw.js y los datos de version.json.
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 let swReg = null, pendingWorker = null, reloadingForUpdate = false;
 
 async function fetchRemoteInfo() {
