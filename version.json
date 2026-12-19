@@ -1,9 +1,8 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "notes": [
-    "Diseño más cómodo en el celular: texto más grande y botones fáciles de tocar",
-    "El menú de chats se abre sobre un fondo y se cierra al tocar fuera",
-    "En el celular, Enter hace salto de línea y se envía con el botón",
-    "Ajustes con desplazamiento y cabecera más compacta"
+    "Al editar un mensaje se conserva la versión anterior: muévete entre versiones con ‹ ›",
+    "Nuevo panel «Ajustes del chat» (botón Aa) con el tamaño del texto",
+    "El botón de ajustes de la API ahora se llama «API y modelo»"
   ]
 }

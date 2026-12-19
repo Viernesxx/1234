@@ -61,15 +61,20 @@
   .row.user { align-items: flex-end; }
   .row.bot { align-items: flex-start; }
   .msg { max-width: 92%; padding: 10px 14px; border-radius: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+  #chat .msg { font-size: var(--chat-fs, 16px); }
   .msg.user { background: var(--user-bg); color: var(--user-text); white-space: pre-wrap; }
   .msg.bot { background: var(--bot-bg); border: 1px solid var(--border); }
   .placeholder { opacity: .6; font-style: italic; }
   .meta { text-align: right; font-size: 11px; color: var(--muted); opacity: .7; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .actions { display: flex; gap: 2px; margin-top: 2px; opacity: 0; transition: opacity .15s; }
-  .row:hover .actions { opacity: 1; }
-  @media (hover: none) { .actions { opacity: 1; } }
+  .actions { display: flex; align-items: center; gap: 2px; margin-top: 2px; }
+  .actions > button { opacity: 0; transition: opacity .15s; }
+  .row:hover .actions > button, .actions > button:focus-visible { opacity: 1; }
+  @media (hover: none) { .actions > button { opacity: 1; } }
   .actions button { background: none; color: var(--muted); padding: 2px 6px; font-size: 13px; border-radius: 6px; }
   .actions button:hover { background: var(--hover); }
+  .vnav { display: inline-flex; align-items: center; gap: 2px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .vnav button:disabled { opacity: .3; cursor: default; }
+  .vnav button:disabled:hover { background: none; }
   .editarea { width: min(640px, 80vw); min-height: 80px; padding: 8px; resize: vertical; }
   .editbar { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
   .notice { max-width: 820px; margin: 0 auto 14px; padding: 10px 14px; background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); border-radius: 12px; display: flex; gap: 10px; align-items: center; }
@@ -85,7 +90,7 @@
   .md blockquote { margin: .6em 0; padding-left: 12px; border-left: 3px solid var(--border); color: var(--muted); }
   .md hr { border: none; border-top: 1px solid var(--border); margin: .8em 0; }
   .md a { color: var(--accent); }
-  .md code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+  .md code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: calc(var(--chat-fs, 16px) * .82); }
   .md :not(pre) > code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
   .codewrap { margin: .6em 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .codehead { display: flex; justify-content: space-between; align-items: center; padding: 3px 10px; background: var(--hover); font-size: 12px; color: var(--muted); }
@@ -120,6 +125,14 @@
   #appInfo { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
   #appInfo button { padding: 4px 10px; font-size: 12px; }
 
+  /* Ajustes del chat */
+  #chatSettings { display: none; background: var(--panel); border-bottom: 1px solid var(--border); padding: 10px 12px; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+  #chatSettings.open { display: flex; }
+  #chatSettings .lab { font-size: 13px; color: var(--muted); }
+  .sizeBtns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sizeBtns button { background: var(--hover); color: var(--text); border: 1px solid var(--input-border); padding: 6px 12px; }
+  .sizeBtns button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+
   html { -webkit-text-size-adjust: 100%; }
   button, .sess { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   #backdrop { display: none; }
@@ -137,27 +150,30 @@
     header button { padding: 8px 12px; min-height: 40px; min-width: 42px; font-size: 16px; }
     #chatTitle { font-size: 15px; }
     #settings { padding: 10px 12px; max-height: 60dvh; overflow-y: auto; }
+    .sizeBtns button { min-height: 40px; }
     #settings label { width: 100%; font-size: 13px; }
     #settings input:not([type="checkbox"]), #settings select { width: 100%; padding: 10px; font-size: 16px; }
     #apiKey { width: 100%; }
     #chat { padding: 10px 0; }
     .row { padding: 0 10px; margin-bottom: 12px; }
-    .msg { padding: 10px 12px; font-size: 16px; line-height: 1.55; }
+    .msg { padding: 10px 12px; line-height: 1.55; }
     .msg.user { max-width: 88%; }
     .row.bot .msg { max-width: 100%; }
-    .md pre { font-size: 12.5px; padding: 10px; }
+    .md pre { padding: 10px; }
     .editarea { width: 78vw; font-size: 16px; }
     #inputbar { padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); }
     .inwrap { border-radius: 18px; }
     #input { font-size: 16px; }
     #send { padding: 10px 18px; min-height: 42px; font-size: 15px; }
-    #webToggle { padding: 8px 14px; min-height: 40px; }
+    #webToggle { padding: 8px 14px; min-height: 40px; white-space: nowrap; flex-shrink: 0; }
     .notice { margin-left: 10px; margin-right: 10px; }
     .empty { margin-top: 12vh; padding: 0 16px; }
   }
   /* Pantallas táctiles (cualquier ancho): botones más grandes y siempre visibles */
   @media (pointer: coarse) {
-    .actions { opacity: 1; gap: 4px; margin-top: 4px; }
+    .actions { gap: 4px; margin-top: 4px; }
+    .actions > button { opacity: 1; }
+    .vnav { font-size: 14px; }
     .actions button { padding: 8px 12px; font-size: 18px; min-width: 44px; min-height: 40px; }
     .sess { padding: 12px; font-size: 15px; }
     .sess .x { opacity: .7; font-size: 22px; padding: 4px 10px; }
@@ -189,7 +205,8 @@
   <header>
     <button id="menuBtn" title="Chats" aria-label="Chats">☰</button>
     <div id="chatTitle">Nuevo chat</div>
-    <button id="settingsBtn" title="Ajustes del modelo y la API key" aria-label="Ajustes">⚙<span class="lbl"> Ajustes</span></button>
+    <button id="chatSetBtn" title="Ajustes del chat (tamaño del texto)" aria-label="Ajustes del chat">Aa<span class="lbl"> Chat</span></button>
+    <button id="settingsBtn" title="Ajustes de la API key y del modelo" aria-label="API y modelo">⚙<span class="lbl"> API y modelo</span></button>
     <button id="themeBtn" aria-label="Cambiar entre modo claro y noche">🌙<span class="lbl"> Modo noche</span></button>
   </header>
 
@@ -216,6 +233,11 @@
       <input id="remember" type="checkbox"> Recordar la key en este navegador
     </label>
     <div id="appInfo"><span id="appVer"></span><button type="button" class="sec" id="checkUpd">Buscar actualizaciones</button><span id="updStatus"></span></div>
+  </div>
+
+  <div id="chatSettings">
+    <span class="lab">Tamaño del texto</span>
+    <div class="sizeBtns" id="sizeBtns"></div>
   </div>
 
   <div id="chat"></div>
@@ -385,7 +407,27 @@ $("provider").addEventListener("change", () => {
 });
 ["apiKey", "model", "baseUrl", "remember"].forEach(id => $(id).addEventListener("change", () => { updateProviderUI(); saveConfig(); }));
 $("baseUrl").addEventListener("input", updateProviderUI);
-$("settingsBtn").addEventListener("click", () => $("settings").classList.toggle("open"));
+$("settingsBtn").addEventListener("click", () => { $("settings").classList.toggle("open"); $("chatSettings").classList.remove("open"); });
+$("chatSetBtn").addEventListener("click", () => { $("chatSettings").classList.toggle("open"); $("settings").classList.remove("open"); });
+
+// ---- Ajustes del chat: tamaño del texto de los mensajes ----
+const FONT_SIZES = [["Pequeño", 14], ["Normal", 16], ["Grande", 18], ["Muy grande", 21]];
+function applyFontSize(px) {
+  document.documentElement.style.setProperty("--chat-fs", px + "px");
+  document.querySelectorAll("#sizeBtns button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.px) === px)));
+  try { localStorage.setItem("chatia_fs", String(px)); } catch (e) {}
+}
+function initChatSettings() {
+  FONT_SIZES.forEach(([label, px]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.dataset.px = px;
+    b.addEventListener("click", () => applyFontSize(px));
+    $("sizeBtns").appendChild(b);
+  });
+  let px = 16;
+  try { const v = Number(localStorage.getItem("chatia_fs")); if (FONT_SIZES.some(f => f[1] === v)) px = v; } catch (e) {}
+  applyFontSize(px);
+}
 $("webToggle").addEventListener("click", () => {
   const on = $("webToggle").getAttribute("aria-pressed") !== "true";
   $("webToggle").setAttribute("aria-pressed", on ? "true" : "false");
@@ -451,10 +493,9 @@ function exportChats() {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function cleanSession(s) {
-  if (!s || typeof s !== "object" || !Array.isArray(s.messages)) return null;
+function cleanMsgs(arr) {
   const msgs = [];
-  for (const m of s.messages) {
+  for (const m of arr) {
     if (!m || (m.role !== "user" && m.role !== "assistant") || typeof m.content !== "string") continue;
     const o = { role: m.role, content: m.content };
     if (Array.isArray(m.reasoning_details)) o.reasoning_details = m.reasoning_details;
@@ -466,12 +507,22 @@ function cleanSession(s) {
         .map(x => ({ title: String(x.title || x.url), url: x.url }));
       if (src.length) o.sources = src;
     }
+    // versiones de un mensaje editado: la activa es null, las demás guardan su texto y su continuación
+    if (m.role === "user" && Array.isArray(m.alts) && m.alts.length > 1 && Number.isInteger(m.cur) && m.cur >= 0 && m.cur < m.alts.length) {
+      const alts = m.alts.map((a, k) => k === m.cur ? null :
+        (a && typeof a.content === "string" && Array.isArray(a.tail) ? { content: a.content, tail: cleanMsgs(a.tail) } : undefined));
+      if (!alts.includes(undefined)) { o.alts = alts; o.cur = m.cur; }
+    }
     msgs.push(o);
   }
+  return msgs;
+}
+function cleanSession(s) {
+  if (!s || typeof s !== "object" || !Array.isArray(s.messages)) return null;
   return {
     id: typeof s.id === "string" && s.id ? s.id : newSessionObj().id,
     title: String(s.title || "Chat importado").slice(0, 80),
-    messages: msgs,
+    messages: cleanMsgs(s.messages),
     updated: typeof s.updated === "number" ? s.updated : Date.now()
   };
 }
@@ -574,16 +625,44 @@ function renderMessage(m, i, isLast) {
   row.appendChild(el);
 
   const act = document.createElement("div"); act.className = "actions";
-  if (isUser) act.appendChild(actionBtn("✏️", "Editar y reenviar", () => startEdit(i, row)));
+  if (isUser) act.appendChild(actionBtn("✏️", "Editar (se guarda como una versión nueva)", () => { if (!busy) startEdit(i, row); }));
   act.appendChild(actionBtn("📋", "Copiar", e => { copyText(m.content); e.target.textContent = "✓"; setTimeout(() => { e.target.textContent = "📋"; }, 1000); }));
   if (!isUser && isLast) act.appendChild(actionBtn("🔄", "Regenerar respuesta", () => {
+    if (busy) return;
     s.messages.splice(i, 1); closeLive(); saveState(); errorNote = null; renderChat(); generate();
   }));
   act.appendChild(actionBtn("🗑", "Borrar este mensaje", () => {
+    if (busy) return;
+    if (isUser && m.alts && m.alts.length > 1 && !confirm("Este mensaje tiene " + m.alts.length + " versiones. Se borrarán todas. ¿Continuar?")) return;
     s.messages.splice(i, 1); closeLive(); saveState(); renderChat();
   }));
+  if (isUser && m.alts && m.alts.length > 1) {
+    const nav = document.createElement("span"); nav.className = "vnav";
+    const prev = actionBtn("‹", "Versión anterior", () => switchVersion(i, -1));
+    const next = actionBtn("›", "Versión siguiente", () => switchVersion(i, 1));
+    prev.disabled = m.cur <= 0; next.disabled = m.cur >= m.alts.length - 1;
+    const lab = document.createElement("span"); lab.textContent = (m.cur + 1) + "/" + m.alts.length;
+    nav.append(prev, lab, next);
+    act.appendChild(nav);
+  }
   row.appendChild(act);
   return row;
+}
+
+// Cambia a otra versión de un mensaje editado (con su propia continuación)
+function switchVersion(i, dir) {
+  if (busy) return;
+  const s = cur(), m = s.messages[i];
+  if (!m || !Array.isArray(m.alts)) return;
+  const from = m.cur, to = from + dir;
+  if (to < 0 || to >= m.alts.length || !m.alts[to]) return;
+  m.alts[from] = { content: m.content, tail: s.messages.slice(i + 1) };
+  const t = m.alts[to];
+  m.alts[to] = null; // la versión activa vive en el mensaje y en la conversación
+  m.content = t.content; m.cur = to;
+  s.messages = s.messages.slice(0, i + 1).concat(t.tail);
+  if (i === 0) s.title = m.content.slice(0, 40);
+  closeLive(); errorNote = null; saveState(); renderChat();
 }
 
 function startEdit(i, row) {
@@ -595,9 +674,15 @@ function startEdit(i, row) {
   const ok = document.createElement("button"); ok.type = "button"; ok.textContent = "Guardar y reenviar";
   cancel.addEventListener("click", renderChat);
   ok.addEventListener("click", () => {
+    if (busy) return;
     const v = ta.value.trim(); if (!v) return;
+    if (v === m.content) { renderChat(); return; } // sin cambios: no se crea una versión
+    // La versión actual se guarda con todo lo que venía después; la nueva empieza sin continuación
+    if (!Array.isArray(m.alts)) { m.alts = [null]; m.cur = 0; }
+    m.alts[m.cur] = { content: m.content, tail: s.messages.slice(i + 1) };
+    m.alts.push(null); m.cur = m.alts.length - 1;
     m.content = v;
-    s.messages = s.messages.slice(0, i + 1); // se descarta todo lo posterior
+    s.messages = s.messages.slice(0, i + 1);
     if (i === 0) s.title = v.slice(0, 40);
     closeLive(); errorNote = null; saveState(); renderChat(); generate();
   });
@@ -1056,7 +1141,7 @@ input.addEventListener("keydown", e => {
 
 // ======================= App instalable (PWA) y actualizaciones =======================
 // En cada versión nueva: cambia APP_VERSION aquí, VERSION en sw.js y los datos de version.json.
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.2.0";
 let swReg = null, pendingWorker = null, reloadingForUpdate = false;
 
 async function fetchRemoteInfo() {
@@ -1129,6 +1214,7 @@ initTheme();
 loadConfig();
 loadSessions();
 renderChat();
+initChatSettings();
 initPWA();
 if (!$("apiKey").value) $("settings").classList.add("open");
 </script>
